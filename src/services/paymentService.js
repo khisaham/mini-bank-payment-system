@@ -7,6 +7,7 @@ const paymentRepository = require('../repositories/paymentRepository');
 const { NotFoundError, BusinessRuleError, AppError } = require('../utils/errors');
 const { toMinor, present } = require('../utils/money');
 const { generateReference } = require('../utils/reference');
+const { calculateCharge } = require('../utils/charge');
 
 const PG_UNIQUE_VIOLATION = '23505';
 
@@ -45,7 +46,7 @@ const paymentService = {
 
     const feeAccountNumber = config.bankFeeAccount.accountNumber;
     const billAmount = toMinor(amount);
-    const charge = toMinor(config.billCharge);
+    const charge = calculateCharge(billAmount);
     const totalDebit = billAmount + charge;
     const reference = generateReference('BP');
 
