@@ -20,6 +20,7 @@ data/
 *.pid
 *.seed
 *.pid.lock
+*-lock.json
 
 # Test coverage
 coverage/
