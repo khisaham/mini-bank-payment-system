@@ -1,8 +1,8 @@
-const paymentService = require('../services/paymentService');
-const { present } = require('../utils/money');
-const { ok } = require('../utils/response');
-const { idempotencyKeySchema } = require('../validators/schemas');
-const { ValidationError } = require('../utils/errors');
+const paymentService = require("../services/paymentService");
+const { present } = require("../utils/money");
+const { ok } = require("../utils/response");
+const { idempotencyKeySchema } = require("../validators/schemas");
+const { ValidationError } = require("../utils/errors");
 
 const toReceipt = (p) => ({
   reference: p.reference,
@@ -19,24 +19,39 @@ const toReceipt = (p) => ({
 
 const paymentController = {
   async payBill(req, res) {
-    const keyCheck = idempotencyKeySchema.safeParse(req.get('Idempotency-Key'));
+    const keyCheck = idempotencyKeySchema.safeParse(req.get("Idempotency-Key"));
     if (!keyCheck.success) {
-      throw new ValidationError(keyCheck.error.issues.map((i) => ({ field: 'Idempotency-Key', message: i.message })));
+      throw new ValidationError(
+        keyCheck.error.issues.map((i) => ({
+          field: "Idempotency-Key",
+          message: i.message,
+        })),
+      );
     }
 
-    const { payment, replayed, merchant, customerBalance } = await paymentService.payBill(req.validated.body, {
-      idempotencyKey: keyCheck.data,
-    });
+    const { payment, replayed, merchant, customerBalance } =
+      await paymentService.payBill(req.validated.body, {
+        idempotencyKey: keyCheck.data,
+      });
 
     if (replayed) {
-      return ok(res, 200, 'Duplicate request - returning the original payment', toReceipt(payment));
+      return ok(
+        res,
+        200,
+        "Duplicate request - returning the original payment",
+        toReceipt(payment),
+      );
     }
 
     return ok(
       res,
       201,
       `Payment of ${present(payment.bill_amount).formatted} to ${merchant.name} was successful`,
-      { ...toReceipt(payment), merchantName: merchant.name, customerAvailableBalance: present(customerBalance) }
+      {
+        ...toReceipt(payment),
+        merchantName: merchant.name,
+        customerAvailableBalance: present(customerBalance),
+      },
     );
   },
 };

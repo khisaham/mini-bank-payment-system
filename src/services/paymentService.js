@@ -27,7 +27,7 @@ const paymentService = {
   /**
    * Bill payment — all balance updates run in ONE PostgreSQL transaction:
    *   0. Lock customer, merchant and fee accounts (SELECT ... FOR UPDATE)
-   *   1. Debit customer  (bill amount + flat charge)
+   *   1. Debit customer  (bill amount + charge)
    *   2. Credit merchant (bill amount)
    *   3. Credit bank fee account (charge)
    *   4. Record the payment + ledger entries under a unique reference
