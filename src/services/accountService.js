@@ -47,7 +47,7 @@ const accountService = {
       if (err.code === PG_UNIQUE_VIOLATION) {
         throw new ConflictError(`Account ${accountNumber} already exists`, 'ACCOUNT_EXISTS');
       }
-      throw err;
+     logger.info({ code: err.code}, 'Transaction failed');
     }
   },
 };
